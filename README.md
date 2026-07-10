@@ -27,7 +27,11 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ### Environment variables
 
-Copy `.env.example` to `.env` and set `DATABASE_URL` for your local PostgreSQL database.
+Copy `.env.example` to `.env` and set:
+
+- `DATABASE_URL` — local PostgreSQL connection string
+- `AUTH_SECRET` — random secret (`openssl rand -base64 32`)
+- `AUTH_URL` — `http://localhost:3000`
 
 ### Database
 

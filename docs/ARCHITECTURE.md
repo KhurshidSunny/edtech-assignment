@@ -36,11 +36,6 @@ npx prisma migrate dev
 npx prisma generate
 ```
 
-## UI layout
-
-- shadcn/ui components in `src/components/ui/`
-- `AppShell` wraps pages with header and footer
-- Footer shows author name, portfolio, GitHub, and LinkedIn
 
 ## Folder structure
 
