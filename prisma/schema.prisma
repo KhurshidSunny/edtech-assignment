@@ -24,6 +24,8 @@ model User {
 
   ownedDocuments Document[]             @relation("DocumentOwner")
   collaborations DocumentCollaborator[]
+  versions       DocumentVersion[]
+  auditLogs      AuditLog[]
 
   @@index([email])
 }
@@ -36,8 +38,11 @@ model Document {
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
-  owner         User                   @relation("DocumentOwner", fields: [ownerId], references: [id], onDelete: Cascade)
-  collaborators DocumentCollaborator[]
+  owner          User                   @relation("DocumentOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  collaborators  DocumentCollaborator[]
+  syncOperations SyncOperation[]
+  versions       DocumentVersion[]
+  auditLogs      AuditLog[]
 
   @@index([ownerId])
   @@index([updatedAt])
@@ -57,4 +62,53 @@ model DocumentCollaborator {
   @@unique([documentId, userId])
   @@index([userId])
   @@index([documentId])
+}
+
+// Append-only log of Yjs updates for offline sync and idempotent replay
+model SyncOperation {
+  id         String   @id @default(cuid())
+  documentId String
+  clientId   String
+  clock      BigInt
+  update     Bytes
+  createdAt  DateTime @default(now())
+
+  document Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@unique([documentId, clientId, clock])
+  @@index([documentId, createdAt])
+}
+
+// Named snapshot of document state for version history and restore
+model DocumentVersion {
+  id              String   @id @default(cuid())
+  documentId      String
+  label           String?
+  snapshot        Bytes
+  createdById     String
+  parentVersionId String?
+  createdAt       DateTime @default(now())
+
+  document      Document          @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  createdBy     User              @relation(fields: [createdById], references: [id], onDelete: Cascade)
+  parentVersion DocumentVersion?  @relation("VersionHistory", fields: [parentVersionId], references: [id], onDelete: SetNull)
+  childVersions DocumentVersion[] @relation("VersionHistory")
+
+  @@index([documentId, createdAt(sort: Desc)])
+}
+
+// Record of sensitive document actions for security review
+model AuditLog {
+  id         String   @id @default(cuid())
+  documentId String
+  userId     String
+  action     String
+  metadata   Json?
+  createdAt  DateTime @default(now())
+
+  document Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([documentId, createdAt])
+  @@index([userId])
 }
