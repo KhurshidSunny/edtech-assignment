@@ -13,18 +13,23 @@ Local-first collaborative document editor with offline synchronization, determin
 - **Auth.js** — authentication & role-based access
 - **Yjs** + **IndexedDB** — local-first editing & offline sync
 
-
-
 ## Getting Started
 
 ```bash
 npm install
+cp .env.example .env    # Windows: copy .env.example .env
 npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000).
 
-> Full setup instructions (database, environment variables, seed data) will be added in upcoming commits.
+### Environment variables
+
+Copy `.env.example` to `.env` and set `DATABASE_URL` for your local PostgreSQL database.
+
+### Architecture
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Author
 
