@@ -8,7 +8,7 @@ Local-first collaborative document editor with offline synchronization, determin
 
 - **Next.js 16** (App Router)
 - **React 19** + **TypeScript** (strict mode)
-- **Tailwind CSS 4**
+- **Tailwind CSS 4** + **shadcn/ui**
 - **PostgreSQL** + Prisma
 - **Auth.js** — authentication & role-based access
 - **Yjs** + **IndexedDB** — local-first editing & offline sync

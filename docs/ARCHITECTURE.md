@@ -8,7 +8,6 @@ DocSync is a local-first collaborative document editor built with Next.js 16, Ty
 
 ![Architecture overview](diagrams/architecture-overview.png)
 
-
 ## Folder structure
 
 ```
@@ -38,8 +37,6 @@ docs/
 ├── ARCHITECTURE.md
 └── diagrams/            # Architecture diagram images
 ```
-
-
 
 
 ## Environment setup
