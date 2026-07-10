@@ -17,7 +17,9 @@ Local-first collaborative document editor with offline synchronization, determin
 
 ```bash
 npm install
-cp .env.example .env    # Windows: copy .env.example .env
+copy .env.example .env   
+npx prisma migrate dev
+npx prisma generate
 npm run dev
 ```
 
@@ -26,6 +28,14 @@ Open [http://localhost:3000](http://localhost:3000).
 ### Environment variables
 
 Copy `.env.example` to `.env` and set `DATABASE_URL` for your local PostgreSQL database.
+
+### Database
+
+```bash
+npx prisma migrate dev
+npx prisma generate
+```
+
 
 ### Architecture
 

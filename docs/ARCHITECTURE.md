@@ -8,6 +8,35 @@ DocSync is a local-first collaborative document editor built with Next.js 16, Ty
 
 ![Architecture overview](diagrams/architecture-overview.png)
 
+## Database
+
+PostgreSQL via Prisma ORM.
+
+| Table | Purpose |
+| ----- | ------- |
+| `User` | Account email, name, and password hash |
+| `Document` | Document title, owner, and content version counter |
+| `DocumentCollaborator` | Shared access with `OWNER`, `EDITOR`, or `VIEWER` role |
+
+Relationships:
+- Each document has one owner (`Document.ownerId` → `User`)
+- Collaborators link a user to a document with a role
+- One row per user per document (`@@unique([documentId, userId])`)
+
+Run migrations:
+
+```bash
+npm install
+npx prisma migrate dev
+npx prisma generate
+```
+
+## UI layout
+
+- shadcn/ui components in `src/components/ui/`
+- `AppShell` wraps pages with header and footer
+- Footer shows author name, portfolio, GitHub, and LinkedIn
+
 ## Folder structure
 
 ```
