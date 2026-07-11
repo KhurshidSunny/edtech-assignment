@@ -11,9 +11,13 @@ type UseYjsDocumentResult = {
   isReady: boolean;
 };
 
+type DocumentState = {
+  documentId: string;
+  ydoc: Y.Doc;
+};
+
 export function useYjsDocument(documentId: string, canEdit: boolean): UseYjsDocumentResult {
-  const [ydoc, setYdoc] = useState<Y.Doc | null>(null);
-  const [isReady, setIsReady] = useState(false);
+  const [documentState, setDocumentState] = useState<DocumentState | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -31,8 +35,10 @@ export function useYjsDocument(documentId: string, canEdit: boolean): UseYjsDocu
       cleanupPersistence = bindYjsPersistence(doc, documentId);
       cleanupEngine = bindSyncEngine(doc, documentId, canEdit);
 
-      setYdoc(doc);
-      setIsReady(true);
+      setDocumentState({
+        documentId,
+        ydoc: doc,
+      });
     }
 
     void initialize();
@@ -42,10 +48,14 @@ export function useYjsDocument(documentId: string, canEdit: boolean): UseYjsDocu
       cleanupPersistence?.();
       cleanupEngine?.();
       doc.destroy();
-      setYdoc(null);
-      setIsReady(false);
+      setDocumentState((current) => (current?.documentId === documentId ? null : current));
     };
   }, [documentId, canEdit]);
 
-  return { ydoc, isReady };
+  const isReady = documentState?.documentId === documentId;
+
+  return {
+    ydoc: isReady ? documentState.ydoc : null,
+    isReady,
+  };
 }

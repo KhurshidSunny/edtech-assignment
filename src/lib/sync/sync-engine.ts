@@ -4,6 +4,8 @@ import { REMOTE_ORIGIN } from "@/lib/sync/constants";
 import { base64ToUint8Array, uint8ArrayToBase64 } from "@/lib/sync/encoding";
 import { processSyncQueue, bindSyncQueue } from "@/lib/sync/sync-queue";
 
+const MIN_PULL_INTERVAL_MS = 10_000;
+
 export async function pullRemoteUpdates(ydoc: Y.Doc, documentId: string): Promise<boolean> {
   if (typeof navigator !== "undefined" && !navigator.onLine) {
     return false;
@@ -34,21 +36,34 @@ export async function pullRemoteUpdates(ydoc: Y.Doc, documentId: string): Promis
 }
 
 export function bindSyncEngine(ydoc: Y.Doc, documentId: string, canEdit: boolean): () => void {
+  let lastPullAt = 0;
+
   const afterPush = () => {
-    void pullRemoteUpdates(ydoc, documentId);
+    void throttledPull(true);
   };
 
+  async function throttledPull(force = false) {
+    const now = Date.now();
+
+    if (!force && now - lastPullAt < MIN_PULL_INTERVAL_MS) {
+      return;
+    }
+
+    lastPullAt = now;
+    await pullRemoteUpdates(ydoc, documentId);
+
+    if (canEdit) {
+      await processSyncQueue(documentId, afterPush);
+    }
+  }
+
   const runSync = () => {
-    void pullRemoteUpdates(ydoc, documentId).then(() => {
-      if (canEdit) {
-        void processSyncQueue(documentId, afterPush);
-      }
-    });
+    void throttledPull(true);
   };
 
   const onVisibilityChange = () => {
     if (document.visibilityState === "visible") {
-      runSync();
+      void throttledPull(false);
     }
   };
 

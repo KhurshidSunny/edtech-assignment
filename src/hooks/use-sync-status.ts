@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import {
   getFailedSyncCount,
-  getPendingSyncCount,
+  initializeSyncQueue,
   isDocumentSyncing,
   subscribeSyncActivity,
 } from "@/lib/sync/sync-queue";
@@ -18,23 +18,18 @@ export function useSyncStatus(documentId: string, canEdit: boolean): SyncStatus 
 
     return navigator.onLine;
   });
-  const [pendingCount, setPendingCount] = useState(0);
   const [failedCount, setFailedCount] = useState(0);
   const [isSyncing, setIsSyncing] = useState(false);
 
   const refresh = useCallback(async () => {
-    const [pending, failed] = await Promise.all([
-      getPendingSyncCount(documentId),
-      getFailedSyncCount(documentId),
-    ]);
+    const failed = await getFailedSyncCount(documentId);
 
-    setPendingCount(pending);
     setFailedCount(failed);
     setIsSyncing(isDocumentSyncing(documentId));
   }, [documentId]);
 
   useEffect(() => {
-    void refresh();
+    void initializeSyncQueue(documentId).then(() => refresh());
 
     const intervalId = window.setInterval(() => {
       void refresh();
@@ -48,7 +43,7 @@ export function useSyncStatus(documentId: string, canEdit: boolean): SyncStatus 
 
     const handleOnline = () => {
       setIsOnline(true);
-      void refresh();
+      void initializeSyncQueue(documentId).then(() => refresh());
     };
 
     const handleOffline = () => {
@@ -70,12 +65,12 @@ export function useSyncStatus(documentId: string, canEdit: boolean): SyncStatus 
     return "offline";
   }
 
-  if (failedCount > 0) {
-    return "error";
+  if (canEdit && isSyncing) {
+    return "syncing";
   }
 
-  if (canEdit && (pendingCount > 0 || isSyncing)) {
-    return "syncing";
+  if (failedCount > 0) {
+    return "error";
   }
 
   return "online";

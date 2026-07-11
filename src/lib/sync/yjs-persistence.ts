@@ -16,6 +16,16 @@ export async function hydrateYjsDocument(ydoc: Y.Doc, documentId: string): Promi
   Y.applyUpdate(ydoc, new Uint8Array(record.state), HYDRATE_ORIGIN);
 }
 
+export async function persistYjsDocumentNow(ydoc: Y.Doc, documentId: string): Promise<void> {
+  const state = Y.encodeStateAsUpdate(ydoc);
+
+  await syncDb.documentStates.put({
+    documentId,
+    state: toArrayBuffer(state),
+    updatedAt: Date.now(),
+  });
+}
+
 export function bindYjsPersistence(ydoc: Y.Doc, documentId: string): () => void {
   let timeoutId: ReturnType<typeof setTimeout> | undefined;
 
