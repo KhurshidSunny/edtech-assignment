@@ -1,0 +1,89 @@
+import { apiError, apiSuccess } from "@/lib/api/response";
+import { requireDocumentAccess } from "@/lib/api/require-document-access";
+import { requireUserId } from "@/lib/api/require-user";
+import { SyncService } from "@/lib/services/sync-service";
+import { pullSyncQuerySchema, pushSyncSchema } from "@/lib/validators/sync";
+
+type RouteContext = {
+  params: Promise<{ id: string }>;
+};
+
+export async function GET(request: Request, context: RouteContext) {
+  const authResult = await requireUserId();
+  if ("response" in authResult) {
+    return authResult.response;
+  }
+
+  const { id } = await context.params;
+  const access = await requireDocumentAccess(authResult.userId, id);
+
+  if ("response" in access) {
+    return access.response;
+  }
+
+  const { searchParams } = new URL(request.url);
+  const parsed = pullSyncQuerySchema.safeParse({
+    stateVector: searchParams.get("stateVector") ?? undefined,
+  });
+
+  if (!parsed.success) {
+    return apiError(
+      "VALIDATION_ERROR",
+      parsed.error.issues[0]?.message ?? "Invalid query",
+      400,
+    );
+  }
+
+  try {
+    const result = await SyncService.pullUpdates(id, parsed.data.stateVector);
+    return apiSuccess(result);
+  } catch {
+    return apiError("INTERNAL_ERROR", "Could not pull sync updates", 500);
+  }
+}
+
+export async function POST(request: Request, context: RouteContext) {
+  const authResult = await requireUserId();
+  if ("response" in authResult) {
+    return authResult.response;
+  }
+
+  const { id } = await context.params;
+  const access = await requireDocumentAccess(authResult.userId, id, {
+    requireEditor: true,
+  });
+
+  if ("response" in access) {
+    return access.response;
+  }
+
+  try {
+    const body: unknown = await request.json();
+    const parsed = pushSyncSchema.safeParse(body);
+
+    if (!parsed.success) {
+      return apiError(
+        "VALIDATION_ERROR",
+        parsed.error.issues[0]?.message ?? "Invalid input",
+        400,
+      );
+    }
+
+    const update = SyncService.validateUpdateSize(parsed.data.update);
+
+    if (!update) {
+      return apiError("VALIDATION_ERROR", "Update payload is invalid or too large", 400);
+    }
+
+    const result = await SyncService.pushUpdate(
+      id,
+      parsed.data.clientId,
+      parsed.data.clock,
+      update,
+    );
+
+    return apiSuccess(result);
+  } catch {
+    return apiError("INTERNAL_ERROR", "Could not push sync update", 500);
+  }
+}

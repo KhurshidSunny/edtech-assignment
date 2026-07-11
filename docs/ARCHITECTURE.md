@@ -78,6 +78,29 @@ Document pages live at `/documents/[id]`. Access is checked on the server before
 
 The document editor uses TipTap with a Yjs document model. Owner and editor roles can type in the editor. Viewer role opens the page in read-only mode.
 
+## Local storage
+
+Yjs document state is persisted in IndexedDB through Dexie. Updates are debounced and saved locally so content survives refresh and offline use.
+
+## Sync queue
+
+Local Yjs edits are enqueued in IndexedDB with a stable client ID and incrementing clock. Pending operations flush when the browser is online, on a five-second interval, and after reconnect.
+
+Failed sends retry with exponential backoff before the item is marked failed.
+
+## Sync API
+
+| Method | Route | Access |
+| ------ | ----- | ------ |
+| GET | `/api/documents/[id]/sync?stateVector=<base64>` | Owner, editor, or viewer |
+| POST | `/api/documents/[id]/sync` | Owner or editor |
+
+Push requests store Yjs updates in `SyncOperation` with idempotent `(documentId, clientId, clock)` keys. Pull requests return updates missing from the client state vector.
+
+## Background sync
+
+The sync engine pulls remote updates on load, reconnect, and tab focus. After a successful push, the client pulls again so multiple editors converge on the same document state.
+
 ## Folder structure
 
 ```
