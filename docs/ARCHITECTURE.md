@@ -47,6 +47,7 @@ npm run db:seed
 
 Sample document **Welcome to DocSync** is owned by the demo owner. Editor and viewer are collaborators on that document.
 
+
 ## Folder structure
 
 ```
