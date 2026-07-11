@@ -1,6 +1,7 @@
 import { DocumentRole } from "@prisma/client";
 
 import { apiError, apiSuccess } from "@/lib/api/response";
+import { checkRateLimit } from "@/lib/api/rate-limit";
 import { requireDocumentAccess } from "@/lib/api/require-document-access";
 import { requireUserId } from "@/lib/api/require-user";
 import { AuditService } from "@/lib/services/audit-service";
@@ -11,6 +12,13 @@ import { pullSyncQuerySchema, pushSyncSchema } from "@/lib/validators/sync";
 type RouteContext = {
   params: Promise<{ id: string }>;
 };
+
+function enforceSyncPushRateLimit(userId: string, documentId: string) {
+  return checkRateLimit(`sync-push:${userId}:${documentId}`, {
+    limit: 180,
+    windowMs: 60_000,
+  });
+}
 
 export async function GET(request: Request, context: RouteContext) {
   const authResult = await requireUserId();
@@ -53,6 +61,16 @@ export async function POST(request: Request, context: RouteContext) {
   }
 
   const { id } = await context.params;
+  const rateLimit = enforceSyncPushRateLimit(authResult.userId, id);
+
+  if (!rateLimit.success) {
+    return apiError(
+      "RATE_LIMITED",
+      `Too many sync requests. Retry in ${rateLimit.retryAfterSeconds}s.`,
+      429,
+    );
+  }
+
   const access = await requireDocumentAccess(authResult.userId, id);
 
   if ("response" in access) {

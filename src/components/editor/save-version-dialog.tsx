@@ -20,9 +20,10 @@ import { uint8ArrayToBase64 } from "@/lib/sync/encoding";
 type SaveVersionDialogProps = {
   documentId: string;
   ydoc: Y.Doc;
+  onSaved?: () => void;
 };
 
-export function SaveVersionDialog({ documentId, ydoc }: SaveVersionDialogProps) {
+export function SaveVersionDialog({ documentId, ydoc, onSaved }: SaveVersionDialogProps) {
   const [open, setOpen] = useState(false);
   const [label, setLabel] = useState("");
   const [error, setError] = useState("");
@@ -57,6 +58,7 @@ export function SaveVersionDialog({ documentId, ydoc }: SaveVersionDialogProps) 
     setLabel("");
     setOpen(false);
     setIsLoading(false);
+    onSaved?.();
   }
 
   return (

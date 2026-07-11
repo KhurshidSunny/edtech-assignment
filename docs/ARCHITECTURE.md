@@ -118,6 +118,25 @@ Viewer accounts can open documents in read-only mode. POST requests to the sync 
 
 POST saves a Yjs snapshot to `DocumentVersion` with an optional label and records `VERSION_CREATED` in the audit log.
 
+| Method | Route | Access |
+| ------ | ----- | ------ |
+| GET | `/api/documents/[id]/versions/[versionId]` | Owner, editor, or viewer |
+| POST | `/api/documents/[id]/versions/[versionId]/restore` | Owner or editor |
+
+The version timeline sidebar lists saved versions, shows a read-only preview, and lets owners/editors restore a snapshot. Restore creates a backup version first and writes `VERSION_RESTORED` to the audit log.
+
+## Rate limiting
+
+Sync GET and POST requests are rate limited per user and document. Excess requests return HTTP 429 with code `RATE_LIMITED`.
+
+## AI summarize
+
+| Method | Route | Access |
+| ------ | ----- | ------ |
+| POST | `/api/ai/summarize` | Signed-in user |
+
+The editor toolbar can summarize selected text through Groq using the Vercel AI SDK. Set `GROQ_API_KEY` in `.env` to enable the feature.
+
 ## Folder structure
 
 ```

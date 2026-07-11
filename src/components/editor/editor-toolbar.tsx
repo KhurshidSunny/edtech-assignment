@@ -11,6 +11,7 @@ import {
   Undo2,
 } from "lucide-react";
 
+import { SummarizeSelectionDialog } from "@/components/editor/summarize-selection-dialog";
 import { Button } from "@/components/ui/button";
 
 type EditorToolbarProps = {
@@ -50,7 +51,12 @@ export function EditorToolbar({ editor }: EditorToolbarProps) {
   }
 
   return (
-    <div className="flex flex-wrap gap-1 border-b px-3 py-2">
+    <div
+      className="flex flex-wrap gap-1 border-b px-3 py-2"
+      onMouseDown={(event) => {
+        event.preventDefault();
+      }}
+    >
       <ToolbarButton
         label="Bold"
         isActive={editor.isActive("bold")}
@@ -100,6 +106,7 @@ export function EditorToolbar({ editor }: EditorToolbarProps) {
       >
         <Redo2 aria-hidden />
       </ToolbarButton>
+      <SummarizeSelectionDialog editor={editor} />
     </div>
   );
 }

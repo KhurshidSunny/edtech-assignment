@@ -7,4 +7,9 @@ export const createVersionSchema = z.object({
   snapshot: z.string().trim().min(1),
 });
 
+export const restoreVersionSchema = z.object({
+  currentSnapshot: z.string().trim().min(1),
+});
+
 export type CreateVersionInput = z.infer<typeof createVersionSchema>;
+export type RestoreVersionInput = z.infer<typeof restoreVersionSchema>;
