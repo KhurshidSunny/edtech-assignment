@@ -1,8 +1,7 @@
-import { DocumentRole } from "@prisma/client";
-
 import { apiError, apiSuccess } from "@/lib/api/response";
+import { requireDocumentAccess } from "@/lib/api/require-document-access";
 import { requireUserId } from "@/lib/api/require-user";
-import { DocumentAccessService, DocumentService } from "@/lib/services/document-service";
+import { DocumentService } from "@/lib/services/document-service";
 import { updateDocumentSchema } from "@/lib/validators/document";
 
 type RouteContext = {
@@ -16,13 +15,13 @@ export async function GET(_request: Request, context: RouteContext) {
   }
 
   const { id } = await context.params;
-  const document = await DocumentAccessService.getByIdForUser(authResult.userId, id);
+  const access = await requireDocumentAccess(authResult.userId, id);
 
-  if (!document) {
-    return apiError("NOT_FOUND", "Document not found", 404);
+  if ("response" in access) {
+    return access.response;
   }
 
-  return apiSuccess({ document });
+  return apiSuccess({ document: access.document });
 }
 
 export async function PATCH(request: Request, context: RouteContext) {
@@ -32,15 +31,12 @@ export async function PATCH(request: Request, context: RouteContext) {
   }
 
   const { id } = await context.params;
-  const role = await DocumentAccessService.getUserRole(authResult.userId, id);
+  const access = await requireDocumentAccess(authResult.userId, id, {
+    requireEditor: true,
+  });
 
-  if (!role) {
-    return apiError("NOT_FOUND", "Document not found", 404);
-  }
-
-  // Viewers can read documents but cannot change metadata
-  if (role === DocumentRole.VIEWER) {
-    return apiError("FORBIDDEN", "Viewers cannot edit documents", 403);
+  if ("response" in access) {
+    return access.response;
   }
 
   try {
@@ -57,11 +53,7 @@ export async function PATCH(request: Request, context: RouteContext) {
 
     const updated = await DocumentService.updateTitle(id, parsed.data.title);
 
-    if (!updated) {
-      return apiError("NOT_FOUND", "Document not found", 404);
-    }
-
-    return apiSuccess({ document: { ...updated, role } });
+    return apiSuccess({ document: { ...updated, role: access.role } });
   } catch {
     return apiError("INTERNAL_ERROR", "Could not update document", 500);
   }
@@ -74,14 +66,12 @@ export async function DELETE(_request: Request, context: RouteContext) {
   }
 
   const { id } = await context.params;
-  const role = await DocumentAccessService.getUserRole(authResult.userId, id);
+  const access = await requireDocumentAccess(authResult.userId, id, {
+    requireOwner: true,
+  });
 
-  if (!role) {
-    return apiError("NOT_FOUND", "Document not found", 404);
-  }
-
-  if (role !== DocumentRole.OWNER) {
-    return apiError("FORBIDDEN", "Only the owner can delete this document", 403);
+  if ("response" in access) {
+    return access.response;
   }
 
   try {

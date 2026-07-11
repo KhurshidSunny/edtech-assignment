@@ -8,9 +8,10 @@ export default auth((request) => {
   const pathname = nextUrl.pathname;
 
   const isAuthRoute = pathname === "/login" || pathname === "/register";
-  const isDashboardRoute = pathname.startsWith("/dashboard");
+  const isProtectedRoute =
+    pathname.startsWith("/dashboard") || pathname.startsWith("/documents");
 
-  if (isDashboardRoute && !isLoggedIn) {
+  if (isProtectedRoute && !isLoggedIn) {
     const loginUrl = new URL("/login", nextUrl.origin);
     loginUrl.searchParams.set("callbackUrl", pathname);
     return NextResponse.redirect(loginUrl);
@@ -24,5 +25,5 @@ export default auth((request) => {
 });
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/login", "/register"],
+  matcher: ["/dashboard/:path*", "/documents/:path*", "/login", "/register"],
 };

@@ -9,7 +9,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import type { DocumentSummary } from "@/lib/services/document-service";
+import type { DocumentSummary } from "@/lib/services/document-access";
 
 type DocumentListProps = {
   documents: DocumentSummary[];

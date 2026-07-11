@@ -3,7 +3,7 @@ import { DocumentRole } from "@prisma/client";
 import { apiError, apiSuccess } from "@/lib/api/response";
 import { requireUserId } from "@/lib/api/require-user";
 import { CollaboratorService } from "@/lib/services/collaborator-service";
-import { DocumentAccessService } from "@/lib/services/document-service";
+import { DocumentAccessService } from "@/lib/services/document-access";
 import { addCollaboratorSchema } from "@/lib/validators/collaborator";
 
 type RouteContext = {

@@ -1,6 +1,6 @@
 import { auth } from "@/lib/auth/auth";
 import { DocumentList } from "@/components/documents/document-list";
-import { DocumentAccessService } from "@/lib/services/document-service";
+import { DocumentAccessService } from "@/lib/services/document-access";
 
 export default async function DashboardPage() {
   const session = await auth();

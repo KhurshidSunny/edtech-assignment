@@ -1,6 +1,7 @@
 import { apiError, apiSuccess } from "@/lib/api/response";
 import { requireUserId } from "@/lib/api/require-user";
-import { DocumentAccessService, DocumentService } from "@/lib/services/document-service";
+import { DocumentAccessService } from "@/lib/services/document-access";
+import { DocumentService } from "@/lib/services/document-service";
 import { createDocumentSchema } from "@/lib/validators/document";
 
 export async function GET() {

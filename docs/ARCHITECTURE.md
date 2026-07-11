@@ -72,6 +72,12 @@ Collaborator roles are `EDITOR` or `VIEWER`. The document owner is stored on `Do
 
 The `/dashboard` page lists documents the signed-in user owns or collaborates on. Owners and collaborators can create new documents from the dashboard dialog.
 
+Document pages live at `/documents/[id]`. Access is checked on the server before the page renders. Users without access receive a not-found response.
+
+## Editor
+
+The document editor uses TipTap with a Yjs document model. Owner and editor roles can type in the editor. Viewer role opens the page in read-only mode.
+
 ## Folder structure
 
 ```
