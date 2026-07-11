@@ -17,9 +17,9 @@ Local-first collaborative document editor with offline synchronization, determin
 
 ```bash
 npm install
-copy .env.example .env   
 npx prisma migrate dev
 npx prisma generate
+npm run db:seed
 npm run dev
 ```
 
@@ -38,8 +38,20 @@ Copy `.env.example` to `.env` and set:
 ```bash
 npx prisma migrate dev
 npx prisma generate
+npm run db:seed
 ```
 
+### Demo accounts
+
+After seeding, sign in with:
+
+| Email | Password | Role on sample document |
+| ----- | -------- | ----------------------- |
+| `owner@demo.com` | `demo123` | Owner |
+| `editor@demo.com` | `demo123` | Editor |
+| `viewer@demo.com` | `demo123` | Viewer |
+
+Sample document: **Welcome to DocSync** (owned by `owner@demo.com`).
 
 ### Architecture
 

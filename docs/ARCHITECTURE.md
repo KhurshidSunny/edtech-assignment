@@ -34,8 +34,18 @@ Run migrations:
 npm install
 npx prisma migrate dev
 npx prisma generate
+npm run db:seed
 ```
 
+## Demo data
+
+| User | Email | Password |
+| ---- | ----- | -------- |
+| Demo Owner | `owner@demo.com` | `demo123` |
+| Demo Editor | `editor@demo.com` | `demo123` |
+| Demo Viewer | `viewer@demo.com` | `demo123` |
+
+Sample document **Welcome to DocSync** is owned by the demo owner. Editor and viewer are collaborators on that document.
 
 ## Folder structure
 
