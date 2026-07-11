@@ -68,6 +68,10 @@ Sample document **Welcome to DocSync** is owned by the demo owner. Editor and vi
 
 Collaborator roles are `EDITOR` or `VIEWER`. The document owner is stored on `Document.ownerId`, not in the collaborator table.
 
+## Dashboard
+
+The `/dashboard` page lists documents the signed-in user owns or collaborates on. Owners and collaborators can create new documents from the dashboard dialog.
+
 ## Folder structure
 
 ```
