@@ -1,3 +1,6 @@
+import Link from "next/link";
+
+import { buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,
@@ -6,6 +9,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
 import { APP_DESCRIPTION, APP_NAME } from "@/lib/constants/app";
 
 export default function Home() {
@@ -13,16 +17,24 @@ export default function Home() {
     <div className="mx-auto flex w-full max-w-6xl flex-1 items-center px-4 py-12 sm:px-6">
       <Card className="w-full max-w-lg">
         <CardHeader>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <CardTitle className="text-2xl">{APP_NAME}</CardTitle>
-            <Badge>Editor</Badge>
+            <Badge>Local-first</Badge>
           </div>
           <CardDescription>{APP_DESCRIPTION}</CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="space-y-4">
           <p className="text-sm text-muted-foreground">
-            Sign in and open your documents from the dashboard.
+            Sign in to open your dashboard and manage shared documents.
           </p>
+          <div className="flex flex-wrap gap-3">
+            <Link href="/login" className={cn(buttonVariants())}>
+              Sign in
+            </Link>
+            <Link href="/register" className={cn(buttonVariants({ variant: "outline" }))}>
+              Create account
+            </Link>
+          </div>
         </CardContent>
       </Card>
     </div>

@@ -74,4 +74,5 @@ docs/
 copy .env.example .env
 ```
 
-Set `DATABASE_URL` in `.env` to the local PostgreSQL connection string.
+Set `DATABASE_URL`, `AUTH_SECRET`, and `AUTH_URL` in `.env`.
+
