@@ -47,6 +47,26 @@ npm run db:seed
 
 Sample document **Welcome to DocSync** is owned by the demo owner. Editor and viewer are collaborators on that document.
 
+## Document API
+
+| Method | Route | Access |
+| ------ | ----- | ------ |
+| GET | `/api/documents` | Signed-in user |
+| POST | `/api/documents` | Signed-in user |
+| GET | `/api/documents/[id]` | Owner, editor, or viewer |
+| PATCH | `/api/documents/[id]` | Owner or editor |
+| DELETE | `/api/documents/[id]` | Owner only |
+
+## Collaborator API
+
+| Method | Route | Access |
+| ------ | ----- | ------ |
+| GET | `/api/documents/[id]/collaborators` | Owner, editor, or viewer |
+| POST | `/api/documents/[id]/collaborators` | Owner only |
+| PATCH | `/api/documents/[id]/collaborators/[userId]` | Owner only |
+| DELETE | `/api/documents/[id]/collaborators/[userId]` | Owner only |
+
+Collaborator roles are `EDITOR` or `VIEWER`. The document owner is stored on `Document.ownerId`, not in the collaborator table.
 
 ## Folder structure
 
