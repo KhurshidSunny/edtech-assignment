@@ -11,6 +11,24 @@ const FLUSH_INTERVAL_MS = 5000;
 
 const processingDocuments = new Set<string>();
 const clockCounters = new Map<string, bigint>();
+const activityListeners = new Set<(documentId: string) => void>();
+
+function notifySyncActivity(documentId: string): void {
+  for (const listener of activityListeners) {
+    listener(documentId);
+  }
+}
+
+export function subscribeSyncActivity(listener: (documentId: string) => void): () => void {
+  activityListeners.add(listener);
+  return () => {
+    activityListeners.delete(listener);
+  };
+}
+
+export function isDocumentSyncing(documentId: string): boolean {
+  return processingDocuments.has(documentId);
+}
 
 async function getNextClock(documentId: string): Promise<bigint> {
   const cached = clockCounters.get(documentId);
@@ -53,10 +71,16 @@ export async function enqueueSyncUpdate(
     attempts: 0,
     createdAt: Date.now(),
   });
+
+  notifySyncActivity(documentId);
 }
 
 export async function getPendingSyncCount(documentId: string): Promise<number> {
   return syncDb.syncQueue.where("[documentId+status]").equals([documentId, "pending"]).count();
+}
+
+export async function getFailedSyncCount(documentId: string): Promise<number> {
+  return syncDb.syncQueue.where("[documentId+status]").equals([documentId, "failed"]).count();
 }
 
 async function sendSyncOperation(
@@ -93,6 +117,7 @@ export async function processSyncQueue(
   }
 
   processingDocuments.add(documentId);
+  notifySyncActivity(documentId);
 
   try {
     const pending = await syncDb.syncQueue
@@ -161,6 +186,7 @@ export async function processSyncQueue(
     }
   } finally {
     processingDocuments.delete(documentId);
+    notifySyncActivity(documentId);
   }
 }
 

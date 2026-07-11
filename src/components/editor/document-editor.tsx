@@ -6,6 +6,8 @@ import StarterKit from "@tiptap/starter-kit";
 import Collaboration from "@tiptap/extension-collaboration";
 
 import { EditorToolbar } from "@/components/editor/editor-toolbar";
+import { SaveVersionDialog } from "@/components/editor/save-version-dialog";
+import { SyncStatusBadge } from "@/components/editor/sync-status-badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { useYjsDocument } from "@/hooks/use-yjs-document";
 
@@ -15,11 +17,12 @@ type DocumentEditorProps = {
 };
 
 type DocumentEditorInnerProps = {
+  documentId: string;
   ydoc: Y.Doc;
   canEdit: boolean;
 };
 
-function DocumentEditorInner({ ydoc, canEdit }: DocumentEditorInnerProps) {
+function DocumentEditorInner({ documentId, ydoc, canEdit }: DocumentEditorInnerProps) {
   const editor = useEditor(
     {
       immediatelyRender: false,
@@ -36,6 +39,7 @@ function DocumentEditorInner({ ydoc, canEdit }: DocumentEditorInnerProps) {
         attributes: {
           class:
             "tiptap min-h-[360px] w-full px-4 py-4 text-base leading-7 focus:outline-none sm:px-6 sm:py-5",
+          ...(canEdit ? {} : { "aria-readonly": "true" }),
         },
       },
     },
@@ -44,6 +48,10 @@ function DocumentEditorInner({ ydoc, canEdit }: DocumentEditorInnerProps) {
 
   return (
     <Card className="overflow-hidden">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b px-3 py-2">
+        <SyncStatusBadge documentId={documentId} canEdit={canEdit} />
+        {canEdit ? <SaveVersionDialog documentId={documentId} ydoc={ydoc} /> : null}
+      </div>
       {canEdit ? <EditorToolbar editor={editor} /> : null}
       <CardContent className="p-0">
         <EditorContent editor={editor} />
@@ -65,5 +73,5 @@ export function DocumentEditor({ documentId, canEdit }: DocumentEditorProps) {
     );
   }
 
-  return <DocumentEditorInner ydoc={ydoc} canEdit={canEdit} />;
+  return <DocumentEditorInner documentId={documentId} ydoc={ydoc} canEdit={canEdit} />;
 }

@@ -101,6 +101,23 @@ Push requests store Yjs updates in `SyncOperation` with idempotent `(documentId,
 
 The sync engine pulls remote updates on load, reconnect, and tab focus. After a successful push, the client pulls again so multiple editors converge on the same document state.
 
+## Sync status UI
+
+The document editor shows an online, offline, syncing, or error badge based on network state and pending IndexedDB sync queue items.
+
+## Permissions
+
+Viewer accounts can open documents in read-only mode. POST requests to the sync API from viewers return 403 and write a `SYNC_REJECTED` row to `AuditLog`.
+
+## Version API
+
+| Method | Route | Access |
+| ------ | ----- | ------ |
+| GET | `/api/documents/[id]/versions` | Owner, editor, or viewer |
+| POST | `/api/documents/[id]/versions` | Owner or editor |
+
+POST saves a Yjs snapshot to `DocumentVersion` with an optional label and records `VERSION_CREATED` in the audit log.
+
 ## Folder structure
 
 ```

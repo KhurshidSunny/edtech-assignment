@@ -1,6 +1,10 @@
+import { DocumentRole } from "@prisma/client";
+
 import { apiError, apiSuccess } from "@/lib/api/response";
 import { requireDocumentAccess } from "@/lib/api/require-document-access";
 import { requireUserId } from "@/lib/api/require-user";
+import { AuditService } from "@/lib/services/audit-service";
+import { DocumentAccessService } from "@/lib/services/document-access";
 import { SyncService } from "@/lib/services/sync-service";
 import { pullSyncQuerySchema, pushSyncSchema } from "@/lib/validators/sync";
 
@@ -49,26 +53,49 @@ export async function POST(request: Request, context: RouteContext) {
   }
 
   const { id } = await context.params;
-  const access = await requireDocumentAccess(authResult.userId, id, {
-    requireEditor: true,
-  });
+  const access = await requireDocumentAccess(authResult.userId, id);
 
   if ("response" in access) {
     return access.response;
   }
 
+  let body: unknown;
+
   try {
-    const body: unknown = await request.json();
-    const parsed = pushSyncSchema.safeParse(body);
+    body = await request.json();
+  } catch {
+    body = null;
+  }
 
-    if (!parsed.success) {
-      return apiError(
-        "VALIDATION_ERROR",
-        parsed.error.issues[0]?.message ?? "Invalid input",
-        400,
-      );
-    }
+  const parsed = pushSyncSchema.safeParse(body);
 
+  if (access.role === DocumentRole.VIEWER) {
+    await AuditService.log({
+      documentId: id,
+      userId: authResult.userId,
+      action: "SYNC_REJECTED",
+      metadata: {
+        clientId: parsed.success ? parsed.data.clientId : "unknown",
+        clock: parsed.success ? parsed.data.clock : "unknown",
+      },
+    });
+
+    return apiError("FORBIDDEN", "Viewers cannot push sync updates", 403);
+  }
+
+  if (!DocumentAccessService.canEditContent(access.role)) {
+    return apiError("FORBIDDEN", "You do not have permission to edit this document", 403);
+  }
+
+  if (!parsed.success) {
+    return apiError(
+      "VALIDATION_ERROR",
+      parsed.error.issues[0]?.message ?? "Invalid input",
+      400,
+    );
+  }
+
+  try {
     const update = SyncService.validateUpdateSize(parsed.data.update);
 
     if (!update) {
