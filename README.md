@@ -4,6 +4,8 @@ Local-first collaborative document editor with offline synchronization, determin
 
 **Technical assignment submission** for House of EdTech — Full Stack Developer role.
 
+**Live demo:** _Add your Vercel URL after deploy — e.g. `https://docsync-xxx.vercel.app`_
+
 ## Tech stack
 
 - Next.js 16 (App Router) · React 19 · TypeScript
@@ -38,6 +40,7 @@ Open [http://localhost:3000](http://localhost:3000).
 | [Architecture](docs/ARCHITECTURE.md) | System overview, data model, features |
 | [Sync protocol](docs/SYNC_PROTOCOL.md) | Offline queue, push/pull, merge |
 | [Security](docs/SECURITY.md) | Auth, roles, audit, rate limits |
+| [Deployment](docs/DEPLOYMENT.md) | Vercel + Neon step-by-step |
 
 ## Scripts
 
@@ -49,6 +52,10 @@ Open [http://localhost:3000](http://localhost:3000).
 | `npm run test:e2e` | E2E tests |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | TypeScript check |
+
+## Deployment
+
+See **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)** for Vercel + Neon setup, environment variables, and production verification.
 
 ## Author
 

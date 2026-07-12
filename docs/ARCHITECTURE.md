@@ -4,7 +4,7 @@
 
 DocSync is a local-first collaborative document editor: Next.js 16, TypeScript, PostgreSQL (Prisma), Auth.js, TipTap + Yjs, IndexedDB (Dexie).
 
-**Related docs:** [Sync protocol](SYNC_PROTOCOL.md) · [Security](SECURITY.md)
+**Related docs:** [Sync protocol](SYNC_PROTOCOL.md) · [Security](SECURITY.md) · [Deployment](DEPLOYMENT.md)
 
 ![Architecture overview](diagrams/architecture-overview.png)
 
@@ -80,6 +80,8 @@ GitHub Actions (`.github/workflows/ci.yml`): lint → typecheck → test → e2e
 ## Environment
 
 Copy `.env.example` to `.env`. Required: `DATABASE_URL`, `AUTH_SECRET`, `AUTH_URL`.
+
+Production deployment: [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Folder structure
 
