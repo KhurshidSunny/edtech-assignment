@@ -26,6 +26,29 @@ type UseVersionsResult = {
   restoreVersion: (versionId: string, ydoc: Y.Doc) => Promise<boolean>;
 };
 
+async function fetchVersions(documentId: string): Promise<{
+  versions: VersionSummary[];
+  error: string;
+}> {
+  const response = await fetch(`/api/documents/${documentId}/versions`);
+  const data: {
+    versions?: VersionSummary[];
+    error?: { message: string };
+  } = await response.json();
+
+  if (!response.ok) {
+    return {
+      versions: [],
+      error: data.error?.message ?? "Could not load versions",
+    };
+  }
+
+  return {
+    versions: data.versions ?? [],
+    error: "",
+  };
+}
+
 export function useVersions(documentId: string, onRestored?: () => void): UseVersionsResult {
   const restoreInFlightRef = useRef(false);
   const [versions, setVersions] = useState<VersionSummary[]>([]);
@@ -37,32 +60,36 @@ export function useVersions(documentId: string, onRestored?: () => void): UseVer
   const [error, setError] = useState("");
   const [restoreNotice, setRestoreNotice] = useState("");
 
-  useEffect(() => {
-    setSelectedVersionId(null);
-    setPreviewSnapshot(null);
-    setError("");
-    setRestoreNotice("");
-  }, [documentId]);
-
   const refresh = useCallback(async () => {
     setIsLoading(true);
     setError("");
 
-    const response = await fetch(`/api/documents/${documentId}/versions`);
-    const data: {
-      versions?: VersionSummary[];
-      error?: { message: string };
-    } = await response.json();
+    const result = await fetchVersions(documentId);
+    setVersions(result.versions);
+    setError(result.error);
+    setIsLoading(false);
+  }, [documentId]);
 
-    if (!response.ok) {
-      setError(data.error?.message ?? "Could not load versions");
-      setVersions([]);
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadVersions() {
+      const result = await fetchVersions(documentId);
+
+      if (cancelled) {
+        return;
+      }
+
+      setVersions(result.versions);
+      setError(result.error);
       setIsLoading(false);
-      return;
     }
 
-    setVersions(data.versions ?? []);
-    setIsLoading(false);
+    void loadVersions();
+
+    return () => {
+      cancelled = true;
+    };
   }, [documentId]);
 
   const selectVersion = useCallback(
@@ -165,10 +192,6 @@ export function useVersions(documentId: string, onRestored?: () => void): UseVer
     },
     [documentId, onRestored, refresh, selectVersion, versions],
   );
-
-  useEffect(() => {
-    void refresh();
-  }, [refresh]);
 
   return {
     versions,

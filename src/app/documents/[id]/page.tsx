@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 
 import { DocumentEditor } from "@/components/editor/document-editor";
+import { ShareDocumentDialog } from "@/components/documents/share-document-dialog";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { auth } from "@/lib/auth/auth";
@@ -38,11 +39,12 @@ export default async function DocumentPage({ params }: DocumentPageProps) {
   }
 
   const canEdit = DocumentAccessService.canEditContent(document.role);
+  const canManageCollaborators = DocumentAccessService.canManageCollaborators(document.role);
 
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
-      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="space-y-3">
+      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div className="min-w-0 space-y-3">
           <Link
             href="/dashboard"
             className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "w-fit")}
@@ -61,6 +63,8 @@ export default async function DocumentPage({ params }: DocumentPageProps) {
             {!canEdit ? " · Read-only access" : null}
           </p>
         </div>
+
+        <ShareDocumentDialog documentId={document.id} canManage={canManageCollaborators} />
       </div>
 
       <DocumentEditor documentId={document.id} canEdit={canEdit} />

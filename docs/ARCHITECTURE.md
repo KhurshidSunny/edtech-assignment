@@ -68,6 +68,12 @@ Sample document **Welcome to DocSync** is owned by the demo owner. Editor and vi
 
 Collaborator roles are `EDITOR` or `VIEWER`. The document owner is stored on `Document.ownerId`, not in the collaborator table.
 
+## Share dialog
+
+Document owners open **Share** from `/documents/[id]` to invite collaborators by email, change roles, or remove access. Editors and viewers can open the same dialog in read-only mode to see who has access.
+
+The UI uses `ShareDocumentDialog` with the `useCollaborators` hook, which calls the collaborator API routes above.
+
 ## Dashboard
 
 The `/dashboard` page lists documents the signed-in user owns or collaborates on. Owners and collaborators can create new documents from the dashboard dialog.
@@ -136,6 +142,30 @@ Sync GET and POST requests are rate limited per user and document. Excess reques
 | POST | `/api/ai/summarize` | Signed-in user |
 
 The editor toolbar can summarize selected text through Groq using the Vercel AI SDK. Set `GROQ_API_KEY` in `.env` to enable the feature.
+
+## Testing
+
+| Command | Purpose |
+| ------- | ------- |
+| `npm test` | Vitest unit tests for permissions, payload limits, and Yjs merge |
+| `npm run test:e2e` | Playwright offline edit and sync recovery scenario |
+
+Unit tests live in `tests/unit/`. E2E tests live in `tests/e2e/`. Playwright reuses a running dev server locally when `http://localhost:3000` is already available.
+
+## CI
+
+GitHub Actions runs on every push and pull request to `main`/`master`:
+
+1. Install dependencies
+2. Apply Prisma migrations against a PostgreSQL service container
+3. Seed demo data
+4. `npm run lint`
+5. `npm run typecheck`
+6. `npm test`
+7. `npm run test:e2e` (Playwright + Chromium)
+8. `npm run build`
+
+Workflow file: `.github/workflows/ci.yml`
 
 ## Folder structure
 

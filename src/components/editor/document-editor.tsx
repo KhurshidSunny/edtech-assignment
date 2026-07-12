@@ -78,6 +78,7 @@ function DocumentEditorInner({ documentId, ydoc, canEdit }: DocumentEditorInnerP
       </Card>
 
       <VersionTimeline
+        key={documentId}
         documentId={documentId}
         canEdit={canEdit}
         ydoc={ydoc}
