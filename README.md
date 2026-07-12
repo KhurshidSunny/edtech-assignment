@@ -4,58 +4,51 @@ Local-first collaborative document editor with offline synchronization, determin
 
 **Technical assignment submission** for House of EdTech — Full Stack Developer role.
 
-## Tech Stack
+## Tech stack
 
-- **Next.js 16** (App Router)
-- **React 19** + **TypeScript** (strict mode)
-- **Tailwind CSS 4** + **shadcn/ui**
-- **PostgreSQL** + Prisma
-- **Auth.js** — authentication & role-based access
-- **Yjs** + **IndexedDB** — local-first editing & offline sync
+- Next.js 16 (App Router) · React 19 · TypeScript
+- PostgreSQL + Prisma · Auth.js
+- TipTap + Yjs · IndexedDB (Dexie)
+- Vitest · Playwright · GitHub Actions CI
 
-## Getting Started
+## Quick start
 
 ```bash
 npm install
+copy .env.example .env   # set DATABASE_URL, AUTH_SECRET, AUTH_URL
 npx prisma migrate dev
-npx prisma generate
 npm run db:seed
 npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000).
 
-### Environment variables
+### Demo login
 
-Copy `.env.example` to `.env` and set:
+| Email | Password |
+| ----- | -------- |
+| `owner@demo.com` | `demo123` |
+| `editor@demo.com` | `demo123` |
+| `viewer@demo.com` | `demo123` |
 
-- `DATABASE_URL` — local PostgreSQL connection string
-- `AUTH_SECRET` — random secret (`openssl rand -base64 32`)
-- `AUTH_URL` — `http://localhost:3000`
+## Documentation
 
-### Database
+| Doc | Contents |
+| --- | -------- |
+| [Architecture](docs/ARCHITECTURE.md) | System overview, data model, features |
+| [Sync protocol](docs/SYNC_PROTOCOL.md) | Offline queue, push/pull, merge |
+| [Security](docs/SECURITY.md) | Auth, roles, audit, rate limits |
 
-```bash
-npx prisma migrate dev
-npx prisma generate
-npm run db:seed
-```
+## Scripts
 
-### Demo accounts
-
-After seeding, sign in with:
-
-| Email | Password | Role on sample document |
-| ----- | -------- | ----------------------- |
-| `owner@demo.com` | `demo123` | Owner |
-| `editor@demo.com` | `demo123` | Editor |
-| `viewer@demo.com` | `demo123` | Viewer |
-
-Sample document: **Welcome to DocSync** (owned by `owner@demo.com`).
-
-### Architecture
-
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+| Command | Purpose |
+| ------- | ------- |
+| `npm run dev` | Development server |
+| `npm run build` | Production build |
+| `npm test` | Unit tests |
+| `npm run test:e2e` | E2E tests |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | TypeScript check |
 
 ## Author
 
