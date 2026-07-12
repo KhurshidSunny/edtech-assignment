@@ -4,7 +4,6 @@ Local-first collaborative document editor with offline synchronization, determin
 
 **Technical assignment submission** for House of EdTech — Full Stack Developer role.
 
-**Live demo:** _Add your Vercel URL after deploy — e.g. `https://docsync-xxx.vercel.app`_
 
 ## Tech stack
 
